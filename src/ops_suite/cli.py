@@ -499,7 +499,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     session = tdx_commands.add_parser(
         "session",
-        help="show how long the last TDX sign-in lasted (from tdx login to the first expiry seen)",
+        help=(
+            'show how long the last ended "tdx login" session lasted '
+            "(sign-in to the first expiry seen)"
+        ),
     )
     _add_common_options(session)
     session.set_defaults(handler=_tdx_session)

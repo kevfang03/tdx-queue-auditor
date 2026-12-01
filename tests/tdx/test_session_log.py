@@ -125,8 +125,8 @@ def test_the_lifetime_line_with_the_median() -> None:
     ]
 
     assert format_lifetime(sessions, NY) == [
-        "Last session: signed in Mon 07:12, expiry seen Mon 19:42 (12.5 h). "
-        "Median of the last 3: 11.8 h."
+        'Last ended "tdx login" session: signed in Mon 10/19 07:12, '
+        "expiry seen Mon 10/19 19:42 (12.5 h). Median of the last 3: 11.8 h."
     ]
 
 
@@ -135,21 +135,31 @@ def test_the_lifetime_shows_the_current_session_first() -> None:
     sessions.append(_session(20, (7, 5), None))
 
     assert format_lifetime(sessions, NY) == [
-        "Current session: signed in Tue 07:05, no expiry seen.",
-        "Last session: signed in Mon 07:12, expiry seen Mon 19:42 (12.5 h). "
-        "Median of the last 2: 11.3 h.",
+        'Current "tdx login" session: signed in Tue 10/20 07:05, no expiry seen.',
+        'Last ended "tdx login" session: signed in Mon 10/19 07:12, '
+        "expiry seen Mon 10/19 19:42 (12.5 h). Median of the last 2: 11.3 h.",
     ]
 
 
 def test_the_lifetime_is_unknown_until_enough_is_recorded() -> None:
-    assert format_lifetime([], NY) == [
-        "Last session: unknown (no expiry seen after a tdx login yet)."
-    ]
+    unknown = 'Last ended "tdx login" session: unknown (no expiry seen after a tdx login yet).'
+    assert format_lifetime([], NY) == [unknown]
     assert format_lifetime([_session(19, (7, 12), None)], NY) == [
-        "Current session: signed in Mon 07:12, no expiry seen.",
-        "Last session: unknown (no expiry seen after a tdx login yet).",
+        'Current "tdx login" session: signed in Mon 10/19 07:12, no expiry seen.',
+        unknown,
     ]
     assert format_lifetime([_session(19, (7, 12), (19, 42))], NY) == [
-        "Last session: signed in Mon 07:12, expiry seen Mon 19:42 (12.5 h). "
-        "Median: unknown until 2 sessions have ended."
+        'Last ended "tdx login" session: signed in Mon 10/19 07:12, '
+        "expiry seen Mon 10/19 19:42 (12.5 h). Median: unknown until 2 sessions have ended."
     ]
+
+
+def test_the_lifetime_dates_keep_leading_zeros_in_the_local_time_zone() -> None:
+    # 01:30 UTC on 3 March is still 2 March in New York.
+    session = Session(
+        datetime(2026, 3, 3, 1, 30, tzinfo=UTC), datetime(2026, 3, 3, 13, 0, tzinfo=UTC)
+    )
+
+    assert format_lifetime([session], NY)[0].startswith(
+        'Last ended "tdx login" session: signed in Mon 03/02 20:30, expiry seen Tue 03/03 08:00'
+    )

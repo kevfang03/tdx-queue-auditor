@@ -165,20 +165,28 @@ def record_expiry(settings: Settings, when: datetime) -> float | None:
 def format_lifetime(sessions: Sequence[Session], tz: tzinfo) -> list[str]:
     """The lifetime lines for ``tdx session`` and ``tdx agent status``.
 
-    ``Last session: signed in Mon 07:12, expiry seen Mon 19:40 (12.5 h). Median of the last
-    3: 11.8 h.``, preceded by a ``Current session`` line while the newest one is open, and
-    "unknown" while not enough is recorded.
+    ``Last ended "tdx login" session: signed in Mon 11/30 07:12, expiry seen Mon 11/30 19:42
+    (12.5 h). Median of the last 3: 11.8 h.``, preceded by a ``Current "tdx login" session``
+    line while the newest one is open, and "unknown" while not enough is recorded. The lines
+    name ``tdx login`` because only it starts a session here; ``tdx api token`` does not, so
+    the line can stay the same for days. The date shows which week the session was in; the
+    year is left out, and ``%m/%d`` keeps its leading zeros on every platform.
     """
 
     def at(when: datetime) -> str:
-        return f"{when.astimezone(tz):%a %H:%M}"
+        return f"{when.astimezone(tz):%a %m/%d %H:%M}"
 
     lines = []
     if sessions and sessions[-1].expired_seen_at is None:
-        lines.append(f"Current session: signed in {at(sessions[-1].signed_in_at)}, no expiry seen.")
+        lines.append(
+            f'Current "tdx login" session: signed in {at(sessions[-1].signed_in_at)}, '
+            "no expiry seen."
+        )
     finished = [session for session in sessions if session.hours is not None]
     if not finished:
-        lines.append("Last session: unknown (no expiry seen after a tdx login yet).")
+        lines.append(
+            'Last ended "tdx login" session: unknown (no expiry seen after a tdx login yet).'
+        )
         return lines
     last = finished[-1]
     assert last.expired_seen_at is not None and last.hours is not None
@@ -188,7 +196,7 @@ def format_lifetime(sessions: Sequence[Session], tz: tzinfo) -> list[str]:
     else:
         median = f"Median: unknown until {MEDIAN_FROM} sessions have ended."
     lines.append(
-        f"Last session: signed in {at(last.signed_in_at)}, expiry seen "
+        f'Last ended "tdx login" session: signed in {at(last.signed_in_at)}, expiry seen '
         f"{at(last.expired_seen_at)} ({last.hours:.1f} h). {median}"
     )
     return lines

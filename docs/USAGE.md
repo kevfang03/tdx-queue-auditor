@@ -868,7 +868,7 @@ Agent: installed yes; tdx watch window running yes.
 Startup file: C:\Users\you\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\ops-suite tdx watch.cmd
 Logs: C:\Users\you\AppData\Local\ops-suite\Logs\watch.out.log
       C:\Users\you\AppData\Local\ops-suite\Logs\watch.err.log
-Last session: signed in Mon 07:12, expiry seen Mon 19:40 (12.5 h). Median of the last 4: 11.8 h.
+Last ended "tdx login" session: signed in Mon 11/30 07:12, expiry seen Mon 11/30 19:42 (12.5 h). Median of the last 4: 11.8 h.
 ```
 
 "Running" is a best-effort check: it asks `tasklist` for a window titled `ops-suite tdx watch`. It says `not found` when there is none, and `unknown` when `tasklist` could not be asked. If Windows Terminal is your default terminal app, the window title may not be visible to `tasklist`, so `not found` is not proof; the last lines of `watch.out.log` are. The last line is the [session lifetime](#tdx-session-lifetime).
@@ -1017,10 +1017,10 @@ uv run ops-suite tdx session
 ```
 
 ```text
-Current session: signed in Tue 07:05, no expiry seen.
-Last session: signed in Mon 07:12, expiry seen Mon 19:40 (12.5 h). Median of the last 4: 11.8 h.
+Current "tdx login" session: signed in Tue 12/01 07:05, no expiry seen.
+Last ended "tdx login" session: signed in Mon 11/30 07:12, expiry seen Mon 11/30 19:42 (12.5 h). Median of the last 4: 11.8 h.
 ```
 
-The "Current session" line shows while the newest session has not been seen to expire. `Last session` reads `unknown` until an expiry has been seen after a `tdx login`, and the median shows from 2 ended sessions on. The same lines end `tdx agent status`. An expiry is only noticed when something runs, and `tdx watch` runs only during desk hours, so each lifetime is an upper bound: a session that expired overnight shows as lasting until the first run the next morning. A `tdx login` while the old session is still open starts a new session; the old one is left without an end and is not counted.
+The `Current "tdx login" session` line shows while the newest session has not been seen to expire. `Last ended "tdx login" session` reads `unknown` until an expiry has been seen after a `tdx login`, and the median shows from 2 ended sessions on. Dates are month/day in the configured time zone, so you can tell which week a session was in. `tdx api token` neither starts nor ends a logged session, so these lines stay the same until the next `tdx login` and the expiry after it. The same lines end `tdx agent status`. An expiry is only noticed when something runs, and `tdx watch` runs only during desk hours, so each lifetime is an upper bound: a session that expired overnight shows as lasting until the first run the next morning. A `tdx login` while the old session is still open starts a new session; the old one is left without an end and is not counted.
 
 **"Stay signed in?"** At the Microsoft sign-in in the `tdx login` window, answering **Yes** to "Stay signed in?" can make the session in the tool's browser profile last longer, so you sign in less often (the lifetime log shows whether it does). The trade-off: a longer-lived session sits in that profile on disk. Answer Yes only on a computer with disk encryption (BitLocker or FileVault) and a screen lock.

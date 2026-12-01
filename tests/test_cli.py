@@ -2713,7 +2713,7 @@ def test_tdx_agent_status_and_uninstall(
         f"Agent file: {mac_agent.plist_path}\n"
         f"Logs: {logs / 'watch.out.log'}\n"
         f"      {logs / 'watch.err.log'}\n"
-        "Last session: unknown (no expiry seen after a tdx login yet).\n"
+        'Last ended "tdx login" session: unknown (no expiry seen after a tdx login yet).\n'
     )
 
     assert main(["tdx", "agent", "uninstall"]) == 0
@@ -2964,8 +2964,8 @@ def test_tdx_agent_status_and_uninstall_on_windows(
         f"Startup file: {win_agent.plist_path}\n"
         f"Logs: {logs / 'watch.out.log'}\n"
         f"      {logs / 'watch.err.log'}\n"
-        "Last session: signed in Mon 07:12, expiry seen Mon 19:42 (12.5 h). "
-        "Median of the last 2: 12.2 h.\n"
+        'Last ended "tdx login" session: signed in Mon 10/19 07:12, '
+        "expiry seen Mon 10/19 19:42 (12.5 h). Median of the last 2: 12.2 h.\n"
     )
 
     assert main(["tdx", "agent", "uninstall"]) == 0
@@ -2998,7 +2998,7 @@ def test_tdx_agent_status_on_windows_warns_when_the_loop_wrote_no_log(
         f"script once by hand: {win_agent.plist_path}."
     )
     assert lines[4:-1] == [warning]
-    assert lines[-1].startswith("Last session:")
+    assert lines[-1].startswith('Last ended "tdx login" session:')
 
 
 def test_tdx_agent_status_on_windows_does_not_warn_when_nothing_is_installed(
@@ -3075,7 +3075,7 @@ def test_tdx_session_prints_the_lifetime(
 ) -> None:
     assert main(["tdx", "session"]) == 0
     assert capsys.readouterr().out == (
-        "Last session: unknown (no expiry seen after a tdx login yet).\n"
+        'Last ended "tdx login" session: unknown (no expiry seen after a tdx login yet).\n'
     )
 
     _write_sessions(
@@ -3085,9 +3085,9 @@ def test_tdx_session_prints_the_lifetime(
     )
     assert main(["tdx", "session"]) == 0
     assert capsys.readouterr().out == (
-        "Current session: signed in Tue 07:05, no expiry seen.\n"
-        "Last session: signed in Mon 07:12, expiry seen Mon 19:42 (12.5 h). "
-        "Median: unknown until 2 sessions have ended.\n"
+        'Current "tdx login" session: signed in Tue 10/20 07:05, no expiry seen.\n'
+        'Last ended "tdx login" session: signed in Mon 10/19 07:12, '
+        "expiry seen Mon 10/19 19:42 (12.5 h). Median: unknown until 2 sessions have ended.\n"
     )
 
 
